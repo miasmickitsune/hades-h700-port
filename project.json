@@ -1,0 +1,39 @@
+{
+  "name": "Hades for H700 / ROCKNIX",
+  "version": "0.2-experimental",
+  "status": "working experimental compatibility integration; stable 20 FPS not achieved",
+  "target": {
+    "device": "Anbernic RG35XX Pro",
+    "firmware": "ROCKNIX 20261201",
+    "architecture": "aarch64",
+    "gpu": "Mali-G31 MC1"
+  },
+  "render": {
+    "width": 512,
+    "height": 288,
+    "wsi": "fake",
+    "mesa": "26.3.3",
+    "vulkan_detected": "1.3.363"
+  },
+  "performance": {
+    "last_11_sample_mean_fps": 16.9,
+    "min_sample_fps": 12.8,
+    "max_sample_fps": 18.7,
+    "stable_20_fps": false,
+    "camera_zoom_fixed": false
+  },
+  "game_data_included": false,
+  "third_party_binaries_included": false,
+  "physical_device_final_migration_verified": true,
+  "physical_device_verification": {
+    "launch": true,
+    "select_start_exit": true,
+    "purge": true,
+    "single_launcher": true,
+    "long_session_stability_verified": false
+  },
+  "public_installer_physical_device_verified": false,
+  "windows_wrapper_executed_on_windows": false,
+  "automated_tests_passed": 11,
+  "license": "MIT (original integration code only)"
+}
