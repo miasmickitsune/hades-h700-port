@@ -7,7 +7,7 @@ assignees: ""
 ---
 
 **Device / firmware:**  
-**Which installation path:** Guided installer / legacy migration  
+**Which installation path:** Windows guided installer / manual CLI  
 **Loader version (if known):**  
 **Result:** Install / launch / gameplay / exit / rollback  
 **Observed FPS (optional):**  

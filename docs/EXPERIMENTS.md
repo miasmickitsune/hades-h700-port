@@ -2,9 +2,9 @@
 
 ## Device and context
 
-Anbernic RG35XX Pro, Allwinner H700 (4 Cortex-A53 cores), Mali-G31 MC1 GPU, 975 MiB reported memory, 640×480 display. ROCKNIX official 20261201, kernel 7.2.0, architecture aarch64, glibc 2.44 as reported on the device. The working bundled SD card passed H2testw; the previous card failed. No firmware modification was part of the Hades experiment. The results are from this specific handheld only.
+Anbernic RG35XX Pro, Allwinner H700 (4 Cortex-A53 cores), Mali-G31 MC1 GPU, 975 MiB reported memory, 640×480 display. ROCKNIX official 20261201, kernel 7.2.0, architecture aarch64, glibc 2.44 as reported on the device. No firmware modification was part of the Hades experiment. The results are from this specific handheld only.
 
-The existing third-party port bundle provided an ARM64 hdloader, local game data, texture tools and mods; the third-party loader is not code produced by this project. The installation originally targeted a different handheld/firmware and cannot be represented as an official or supported H700 port.
+The tested port was identified as the Hades v1.0 catalog entry in R36S Port Hub. The existing third-party port bundle provided an ARM64 hdloader, local game data, texture tools and mods; the third-party loader is not code produced by this project. The installation originally targeted a different handheld/firmware and cannot be represented as an official or supported H700 port.
 
 ## What changed and why
 
@@ -16,7 +16,7 @@ The existing third-party port bundle provided an ARM64 hdloader, local game data
 6. Replaced SDL only in the direct-rendering test with Debian SDL2 2.32.4 plus libsamplerate. Hidden Vulkan window creation succeeded; the game then rejected Vulkan 1.0.
 7. Mesa 26.3.3 plus libdisplay-info.so.3 were extracted privately. Vulkan instance/device probe reported Mali-G31 MC1, Vulkan 1.3.363 (not conformant, experimental warning). Direct presentation reached gameplay. Its exclusive fullscreen mode exposed only 640×480, clipping menus.
 8. Fake WSI at 16:9 preserved menu geometry. Lower resolutions traded sharpness for potential speed. 512×288 was the best compromise in the final comparisons; 480×270 reduced text readability and produced worse later samples.
-9. Clean migration: a single visible launcher, automatic ZRAM, no 180-second timer, private final runtime, preserved existing game data and art, memory cap and emergency guard. **The final migration was subsequently tested on the physical RG35XX Pro:** apply succeeded, Hades ran, Select + Start exited, purge succeeded, and only `Hades.sh` remained. Long-session stability was not validated.
+9. Final device configuration: a single visible launcher, automatic ZRAM, no 180-second timer, private final runtime, preserved existing game data and art, memory cap and emergency guard. **The final configuration was subsequently tested on the physical RG35XX Pro:** apply succeeded, Hades ran, Select + Start exited, purge succeeded, and only `Hades.sh` remained. Long-session stability was not validated.
 
 ## Measured samples
 
@@ -38,6 +38,6 @@ Older Mesa 26.1.6 at 640×480 fake WSI reached later gameplay near 10–16 FPS; 
 - Goal of a stable 20 FPS minimum was **not met**; 30 FPS is not claimed.
 - Camera/character visibility not fixed. Menu clipping at 4:3 and poor legibility at 480×270 are why final 16:9 is retained.
 - Experimental, non-conformant PanVK driver; possible driver hangs, OOM exits or other errors remain. ZRAM and cgroup protections reduce risk but are not guarantees. Do not hard-power-off unless necessary.
-- Normal-length sessions were requested for finalization, so the old 180-second test cap is removed; prolonged stability was not verified.
+- Normal-length sessions are enabled, so the old 180-second test cap is removed; prolonged stability was not verified.
 - No fresh installation, other SoCs, other firmware versions, game completion, or all combat rooms were tested.
 - No engine reimplementation, game asset reproduction, DRM bypass, game distribution or official PortMaster submission is part of this work.

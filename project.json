@@ -1,6 +1,6 @@
 {
   "name": "Hades for H700 / ROCKNIX",
-  "version": "0.2-experimental",
+  "version": "0.1.1-experimental",
   "status": "working experimental compatibility integration; stable 20 FPS not achieved",
   "target": {
     "device": "Anbernic RG35XX Pro",
@@ -24,16 +24,27 @@
   },
   "game_data_included": false,
   "third_party_binaries_included": false,
-  "physical_device_final_migration_verified": true,
   "physical_device_verification": {
     "launch": true,
     "select_start_exit": true,
-    "purge": true,
     "single_launcher": true,
     "long_session_stability_verified": false
   },
   "public_installer_physical_device_verified": false,
   "windows_wrapper_executed_on_windows": false,
-  "automated_tests_passed": 11,
-  "license": "MIT (original integration code only)"
+  "automated_tests_passed": 23,
+  "license": "MIT (original integration code only)",
+  "physical_device_configuration_verified": true,
+  "upstream_reference": {
+    "project": "R36S Port Hub",
+    "project_url": "https://github.com/liralflsti-wq/r36s-port-hub",
+    "catalog_entry": "Hades v1.0",
+    "loader_only_release_verified": false
+  },
+  "final_audit": {
+    "installer_mock_tests_passed": 23,
+    "physical_installer_tested": false,
+    "windows_wrapper_executed": false,
+    "runtime_package_current_availability_rechecked": false
+  }
 }

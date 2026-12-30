@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$work = $null
+$remoteStage = $null
 try {
     Write-Host 'Hades H700 - unofficial experimental compatibility setup'
     Write-Host 'Target: Anbernic RG35XX Pro, ROCKNIX. Local compatible loader/game required.'
@@ -28,25 +28,26 @@ try {
         if ((Read-Host 'Type ROLLBACK to restore the prior launcher and configuration') -cne 'ROLLBACK') { return }
     }
 
-    # Copy only the two original integration scripts, not the game or credentials.
-    $work = Join-Path ([System.IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString())
-    $stage = Join-Path $work 'hades-h700-setup'
-    New-Item -ItemType Directory -Path $stage -Force | Out-Null
-    foreach ($name in @('install_h700.py','finalize_hades.py')) {
-        Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $stage
-    }
+    # Use a private, disposable directory for each run. No game files are uploaded.
     Write-Host 'Connect using the ROCKNIX root SSH password when prompted.'
-    & ssh.exe $remote 'mkdir -p /storage/.cache/hades-h700-setup'
+    $result = & ssh.exe $remote 'mkdir -p /storage/.cache && mktemp -d /storage/.cache/hades-h700-setup.XXXXXXXX'
     if ($LASTEXITCODE -ne 0) { throw 'SSH connection or remote setup failed.' }
-    & scp.exe (Join-Path $stage 'install_h700.py') (Join-Path $stage 'finalize_hades.py') "${remote}:/storage/.cache/hades-h700-setup/"
-    if ($LASTEXITCODE -ne 0) { throw 'Script transfer failed.' }
-    $command = 'python3 -B /storage/.cache/hades-h700-setup/install_h700.py ' + $flags[$choice]
-    # Remove setup scripts only after explicit finish or successful rollback.
-    if ($choice -in @('2','3')) {
-        $command += ' && rm -f /storage/.cache/hades-h700-setup/install_h700.py /storage/.cache/hades-h700-setup/finalize_hades.py && rmdir /storage/.cache/hades-h700-setup'
+    $remoteStage = [string]($result | Select-Object -Last 1)
+    $remoteStage = $remoteStage.Trim()
+    if ($remoteStage -notmatch '^/storage/\.cache/hades-h700-setup\.[A-Za-z0-9]{8}$') {
+        $remoteStage = $null
+        throw 'Unexpected remote setup path; refusing to upload.'
     }
+    & scp.exe (Join-Path $PSScriptRoot 'install_h700.py') "${remote}:${remoteStage}/"
+    if ($LASTEXITCODE -ne 0) { throw 'Script transfer failed.' }
+    # All path characters and option flags are constrained above.
+    # Preserve the Python exit status even if removing the temporary helper fails.
+    $command = "python3 -B $remoteStage/install_h700.py " + $flags[$choice] +
+        "; rc=`$?; rm -f $remoteStage/install_h700.py; rmdir $remoteStage; exit `$rc"
     & ssh.exe -t $remote $command
-    if ($LASTEXITCODE -ne 0) { throw 'Setup did not complete. Read the error above; do not purge a failed installation.' }
+    $resultCode = $LASTEXITCODE
+    if ($resultCode -ne 255) { $remoteStage = $null }
+    if ($resultCode -ne 0) { throw 'Setup did not complete. Read the error above; do not purge a failed installation.' }
     if ($choice -eq '1') {
         Write-Host 'On the handheld open Ports > Hades, test gameplay, quit with Select+Start, then run option 2.'
     }
@@ -55,7 +56,7 @@ try {
     Write-Error -ErrorAction Continue $_
     exit 1
 } finally {
-    if ($work -and (Test-Path -LiteralPath $work)) {
-        Remove-Item -LiteralPath $work -Recurse -Force
+    if ($remoteStage) {
+        Write-Warning "The temporary remote setup directory may remain at $remoteStage. It contains only the installer, if it was transferred."
     }
 }
